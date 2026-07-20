@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>QuickStrokes | Typing Speed Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 60px;
+      margin: 0;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body.dark {
+      background-color: #1e1e1e;
+      color: #f0f0f0;
+    }
+
+    #cover {
+      background-color: #fdf1e3;
+      min-height: 100vh;
+      padding-top: 60px;
+      transition: background-color 0.3s;
+    }
+
+    body.dark #cover {
+      background-color: #2b2b2b;
+    }
+
+    .logo {
+      font-size: 26px;
+      font-weight: bold;
+      color: #e67e22;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    body.dark .logo { color: #ffb74d; }
+
+    #cover h1 { font-size: 48px; margin-top: 5px; }
+    #cover p { font-size: 18px; color: #555; }
+    body.dark #cover p { color: #ccc; }
+
+    #cover img { margin-top: 20px; width: 300px; }
+
+    select {
+      margin-top: 20px;
+      padding: 8px 14px;
+      font-size: 16px;
+      border-radius: 8px;
+    }
+
+    .buttonRow {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .button {
+      display: inline-block;
+      background-color: #e67e22;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 30px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .exitHomeButton {
+      display: inline-block;
+      background-color: #c0392b;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 30px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .button:hover, .exitHomeButton:hover { transform: scale(1.1); }
+
+    .backButton {
+      background-color: #607d8b;
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 20px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: transform 0.2s;
+    }
+
+    .backButton:hover { transform: scale(1.05); }
+
+    .darkToggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: none;
+      border: 2px solid #999;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    #test {
+      display: none;
+      background-color: #e0f7fa;
+      min-height: 100vh;
+      padding-top: 40px;
+      transition: background-color 0.3s;
+    }
+
+    body.dark #test { background-color: #263238; }
+
+    button.action {
+      background-color: #00796b;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    button.action:hover { transform: scale(1.1); }
+
+    #sentence {
+      font-size: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .correct { color: #2e7d32; }
+    .incorrect { color: #c0392b; text-decoration: underline; }
+    .pending { color: #999; }
+
+    #results { animation: fadeIn 1s ease-in; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    #errorMsg {
+      color: #c0392b;
+      font-weight: bold;
+      min-height: 20px;
+      margin-top: 10px;
+    }
+
+    #bestScore {
+      font-size: 20px;
+      margin-bottom: 10px;
+      font-weight: bold;
+      color: #e67e22;
+    }
+
+    #history {
+      margin-top: 40px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+    }
+
+    #history table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    body.dark #history table { background: #37474f; color: white; }
+
+    #history th, #history td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #ddd;
+      font-size: 14px;
+    }
+
+    #history th {
+      background-color: #00796b;
+      color: white;
+    }
+
+    .clearBtn {
+      margin-top: 15px;
+      background-color: #c0392b;
+      color: white;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    #graph {
+      max-width: 500px;
+      margin: 40px auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      height: 180px;
+      border-bottom: 2px solid #999;
+      padding-bottom: 5px;
+    }
+
+    .bar {
+      width: 30px;
+      background-color: #00796b;
+      border-radius: 4px 4px 0 0;
+      position: relative;
+      transition: height 0.4s ease, transform 0.2s;
+    }
+
+    .bar:hover { transform: scaleY(1.05); }
+
+    .bar span {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+    }
+
+    #exitMsg {
+      display: none;
+      max-width: 500px;
+      margin: 100px auto;
+      font-size: 22px;
+    }
+  </style>
+</head>
+<body>
+
+  <button class="darkToggle" onclick="toggleDark()">🌙</button>
+
+  <!-- COVER PAGE -->
+  <div id="cover">
+    <div class="logo">⚡ QuickStrokes</div>
+    <h1>Test Your Typing Speed</h1>
+    <p>See how fast and accurate you can type in real time.</p>
+    <img src="images/typing.png" alt="Typing illustration">
+    <br>
+
+    <label for="topicSelect">Choose a topic:</label><br>
+    <select id="topicSelect">
+      <option value="General">General</option>
+      <option value="Python">Python</option>
+      <option value="HTML">HTML</option>
+      <option value="English">English</option>
+      <option value="Other">Other</option>
+    </select>
+    <br>
+
+    <div class="buttonRow">
+      <button class="button" onclick="startTest()">Start Test</button>
+      <button class="exitHomeButton" onclick="exitApp()">✕ Exit</button>
+    </div>
+  </div>
+
+  <!-- TEST PAGE -->
+  <div id="test">
+    <button class="backButton" onclick="goHome()">⬅ Back to Home</button>
+
+    <div class="logo">⚡ QuickStrokes</div>
+    <h1>Typing Speed Test</h1>
+    <p>Topic: <strong id="topicLabel"></strong></p>
+    <p id="bestScore">Your Best: 0 WPM</p>
+
+    <p id="sentence"></p>
+
+    <textarea id="inputBox" rows="4" cols="50" placeholder="Start typing here..."></textarea>
+    <br><br>
+
+    <button class="action" onclick="checkResult()">Check My Speed</button>
+    <button class="action" onclick="resetTest()">Reset</button>
+
+    <p id="errorMsg"></p>
+
+    <div id="results">
+      <p>Time taken: <span id="time">0</span> seconds</p>
+      <p>Speed: <span id="wpm">0</span> WPM</p>
+    </div>
+
+    <div id="graph"></div>
+
+    <div id="history">
+      <h3>Practice History</h3>
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Topic</th><th>WPM</th></tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+      <button class="clearBtn" onclick="clearHistory()">Clear History</button>
+    </div>
+  </div>
+
+  <!-- EXIT SCREEN -->
+  <div id="exitMsg">
+    <p>👋 Thanks for practicing! You can close this tab now.</p>
+  </div>
+
+  <script>
+    const originalSentence = "The quick brown fox jumps over the lazy dog.";
+    let startTime;
+    let started = false;
+    let currentTopic = "General";
+
+    function toggleDark() {
+      document.body.classList.toggle("dark");
+    }
+
+    function renderSentence(typedText) {
+      const sentenceEl = document.getElementById("sentence");
+      let html = "";
+      for (let i = 0; i < originalSentence.length; i++) {
+        const char = originalSentence[i];
+        if (i < typedText.length) {
+          if (typedText[i] === char) {
+            html += "<span class='correct'>" + char + "</span>";
+          } else {
+            html += "<span class='incorrect'>" + char + "</span>";
+          }
+        } else {
+          html += "<span class='pending'>" + char + "</span>";
+        }
+      }
+      sentenceEl.innerHTML = html;
+    }
+
+    function startTest() {
+      currentTopic = document.getElementById("topicSelect").value;
+      document.getElementById("topicLabel").innerText = currentTopic;
+      document.getElementById("cover").style.display = "none";
+      document.getElementById("test").style.display = "block";
+      renderSentence("");
+      loadHistory();
+      loadBestScore();
+    }
+
+    function goHome() {
+      document.getElementById("test").style.display = "none";
+      document.getElementById("cover").style.display = "block";
+      resetTest();
+    }
+
+    function exitApp() {
+      const sure = confirm("Are you sure you want to exit?");
+      if (!sure) return;
+
+      document.getElementById("cover").style.display = "none";
+      document.getElementById("test").style.display = "none";
+      document.getElementById("exitMsg").style.display = "block";
+    }
+
+    document.getElementById("inputBox").addEventListener("input", function(e) {
+      if (!started) {
+        startTime = new Date();
+        started = true;
+      }
+      renderSentence(e.target.value);
+    });
+
+    function checkResult() {
+      const typedText = document.getElementById("inputBox").value.trim();
+      const errorMsg = document.getElementById("errorMsg");
+
+      if (typedText === "") {
+        errorMsg.innerText = "⚠ Please type the sentence before checking your speed.";
+        return;
+      }
+
+      if (!started) {
+        errorMsg.innerText = "⚠ Timer hasn't started yet. Start typing first.";
+        return;
+      }
+
+      errorMsg.innerText = "";
+
+      const endTime = new Date();
+      const timeTaken = (endTime - startTime) / 1000;
+      const wordCount = originalSentence.split(" ").length;
+      const wpm = Math.round((wordCount / timeTaken) * 60);
+
+      document.getElementById("time").innerText = timeTaken.toFixed(1);
+      document.getElementById("wpm").innerText = wpm;
+
+      saveResult(currentTopic, wpm);
+      updateBestScore(wpm);
+      loadHistory();
+    }
+
+    function resetTest() {
+      document.getElementById("inputBox").value = "";
+      document.getElementById("time").innerText = "0";
+      document.getElementById("wpm").innerText = "0";
+      document.getElementById("errorMsg").innerText = "";
+      renderSentence("");
+      started = false;
+    }
+
+    function saveResult(topic, wpm) {
+      const history = JSON.parse(localStorage.getItem("typingHistory")) || [];
+      const entry = { date: new Date().toLocaleDateString(), topic: topic, wpm: wpm };
+      history.unshift(entry);
+      localStorage.setItem("typingHistory", JSON.stringify(history));
+    }
+
+    function loadHistory() {
+      const history = JSON.parse(localStorage.getItem("typingHistory")) || [];
+      const tbody = document.getElementById("historyBody");
+      tbody.innerHTML = "";
+      history.forEach(function(entry) {
+        const row = document.createElement("tr");
+        row.innerHTML = "<td>" + entry.date + "</td><td>" + entry.topic + "</td><td>" + entry.wpm + "</td>";
+        tbody.appendChild(row);
+      });
+      drawGraph(history);
+    }
+
+    function drawGraph(history) {
+      const graph = document.getElementById("graph");
+      graph.innerHTML = "";
+      const recent = history.slice(0, 8).reverse();
+      const maxWpm = Math.max(...recent.map(function(e) { return e.wpm; }), 10);
+
+      recent.forEach(function(entry) {
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        const heightPercent = (entry.wpm / maxWpm) * 150;
+        bar.style.height = heightPercent + "px";
+        bar.innerHTML = "<span>" + entry.wpm + "</span>";
+        graph.appendChild(bar);
+      });
+    }
+
+    function updateBestScore(wpm) {
+      const best = parseInt(localStorage.getItem("bestWPM")) || 0;
+      if (wpm > best) {
+        localStorage.setItem("bestWPM", wpm);
+      }
+      loadBestScore();
+    }
+
+    function loadBestScore() {
+      const best = localStorage.getItem("bestWPM") || 0;
+      document.getElementById("bestScore").innerText = "Your Best: " + best + " WPM";
+    }
+
+    function clearHistory() {
+      localStorage.removeItem("typingHistory");
+      localStorage.removeItem("bestWPM");
+      loadHistory();
+      loadBestScore();
+    }
+  </script>
+
+</body>
+</html>
